@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "sportaclub-e3e7e",
+  "private_key_id": "3b4505c33d83ba4f59d1c27e1e678f21143d5ac0",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDJxKsEhAtDPZUU\nZLmSRoG3632MOM52WIYXn8b7nrg5mXGm5LbPAF164rDd5lgYu8FMevmRgNOW/9AJ\nbj7SYX8wwV+j10JGSKhbkrZn1+Lt6Objw4/wqKJFvaSHGcmY08EiNReeroKdpMk4\nJJDPWJTox2btDK770u+78gHzmV6covBp9lfTeYIOP94W7QWnOEzs1XGSIwbXZHe6\nJKeUcZsqOKiFYWViBCt5AIc9kDiDHBdK9YM+L2Euzw2JqpLODjYEq7P1dwzI1oQE\nKeNRor9eFC74W9JSXpYntdWXvyFu/hkmEZwiha8L608YME7GQK8GmpTs7urHND8X\nB6bj8cKdAgMBAAECggEAYTszJsPzIX4lv2QiwUjU7iq/n7koVYOnau8GVu9P3AID\n8Oc66VpFshhYHzcHsTOZnR+N8P5h+NxiBoloIL33KymkyzHKsFAHQcnbuQMiSn/3\n9D6juNerC2yuQqS8r7cr1S48qa1zKEDm7vVAC4umht7AzO9Vy+kEuk+PfTKlk1le\nw4hDZKOUaBXLHBX0neHWnc6II4o+oABUxzF9p3R23FKRIMNniVXt7OhN0bFMFEWk\nfJ+I1KNTmrYoDuk9AelnznnTtU/ocD2u51Rw2tImJclSUhkh14VLd6BA7k3dWDVm\npMTTP71Cc4L6EUGM08stEyZrkQxeFVZfkWm2NA+XyQKBgQDstYuEuQFUYG7fkZNg\nFPmR+e5Jas6imOVQNkPSozEURZEVuk8ttnOcqPcrQTX5abcO/qcmzjgdwkMncGpw\nDp7HGLH6LjmoxqEplyBz8lO3qJK7+1DqdGQD1ijMy5JSlF8X6n+783UQLFwkaa6o\nebQJl25UphPP+PakTAaOVB8oOwKBgQDaNibXV/PqFCCRbtLKph3yL2mEH1WKkRaA\nR0bH3jfuoDq3QknF0z08QWt3j97cTuVPWiJypWYJUhtmLdyD3PhDTAAxVLDJvHsJ\n0BRw+7Yxpj0NBWmM7hWGEjrihF3eH/gQutH+PGMKKBAaMUHnfeoJARlbyt5rQDSl\n/z6S9mVrBwKBgDTud89rC2gR1Fk8FWeT6ScCa42RS7nCVOz15X6xrWTqFYJ1UgVX\n2kx64CKVB3vJbvz0Zu5fiN7mtNuZ4MNEEa9Vz16xfYVHPXyuZbxnwN693GoazcJP\n2pmdByycjRDYStdvQbcGvvOp58TguQTFikPmz+4v4RhNhOHCemjTWNBHAoGAMmj4\nKB9lddoYfACCKdaebGiPk7o5ZL2H2TKeI2Yuva2+Yr+pk03tg5IJZaGS9oozZ1WH\nR7z2CYkyUzSdEMlngQR5tuu9u50TP30We9Nqj6W7zNpHPAt0ZXioqdOya7Iu+I5w\nHK+OobYHokVm2De6bUIXvaDsKRK4FvEUX5cUbtkCgYAuIeYOBFLCI0qbGeWgZs9v\n4nLb/fxE0IcRhWtkFYlocLZY293J3kP0Kt3iI6lMzslqCFbZBM3v5ajkMjZEyHyZ\n3coUjjx3C470LPaIUkAy+EFw27D+4eE3QhUaBqD12FoCjT704r5umyfk8SEaqYBg\nCL8umE/jJNLwO78+Ckw7dQ==\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-fbsvc@sportaclub-e3e7e.iam.gserviceaccount.com",
+  "client_id": "118069054797116927591",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40sportaclub-e3e7e.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
