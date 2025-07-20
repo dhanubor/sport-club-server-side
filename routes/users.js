@@ -3,13 +3,14 @@ const router = express.Router()
 const { getDB } = require('../db')
 const authMiddleware = require('../middlewares/authMiddleware')
 const isAdmin = require('../middlewares/isAdmin')
+const { ObjectId } = require('mongodb')
 
 // 🔹 POST /api/users - Create new user
 router.post('/', async (req, res) => {
   const { email, role, name, image, created_at, last_log_in } = req.body
 
-  if (!email || !role || !name || !image || !created_at || !last_log_in) {
-    return res.status(400).json({ message: 'Missing fields in request body' })
+  if (!email || !role) {
+    return res.status(400).json({ message: 'Missing required fields' })
   }
 
   const newUser = {
@@ -17,8 +18,8 @@ router.post('/', async (req, res) => {
     role,
     name,
     image,
-    created_at: new Date(created_at),
-    last_log_in: new Date(last_log_in),
+    created_at: created_at ? new Date(created_at) : new Date(),
+    last_log_in: last_log_in ? new Date(last_log_in) : new Date(),
   }
 
   try {
@@ -40,6 +41,7 @@ router.post('/', async (req, res) => {
       .json({ message: 'Failed to create user', error: error.message })
   }
 })
+
 router.get('/:email', async (req, res) => {
   const email = req.params.email
 
@@ -60,10 +62,16 @@ router.get('/:email', async (req, res) => {
 })
 
 // 🔹 GET /api/users - Only for Admins
+// ✅ GET /api/users or GET /api/users?role=member
 router.get('/', async (req, res) => {
+  const { role } = req.query
+
   try {
     const db = getDB()
-    const users = await db.collection('users').find().toArray()
+    const filter = role ? { role } : {} // যদি role থাকে, সেটাই ফিল্টার করো
+
+    const users = await db.collection('users').find(filter).toArray()
+
     res.json(users)
   } catch (error) {
     res
@@ -120,7 +128,7 @@ router.patch('/:email', authMiddleware, isAdmin, async (req, res) => {
 })
 
 // 🔹 DELETE /api/users/:email - Delete a user
-router.delete('/:email', authMiddleware, isAdmin, async (req, res) => {
+router.delete('/:email', async (req, res) => {
   const email = req.params.email
 
   try {
@@ -136,6 +144,60 @@ router.delete('/:email', authMiddleware, isAdmin, async (req, res) => {
     res
       .status(500)
       .json({ message: 'Failed to delete user', error: error.message })
+  }
+})
+// routes/users.js
+
+// 🔹 DELETE /api/users/:id - Delete user by ID
+
+// 🔹 Demote Member → User (instead of hard delete)
+router.delete('/:id', async (req, res) => {
+  const id = req.params.id
+
+  try {
+    const db = getDB()
+
+    // Step 1: Check if user exists
+    const user = await db.collection('users').findOne({ _id: new ObjectId(id) })
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' })
+    }
+
+    // Step 2: Instead of deleting, update the role to "user"
+    const result = await db
+      .collection('users')
+      .updateOne({ _id: new ObjectId(id) }, { $set: { role: 'user' } })
+
+    res.json({ message: 'Member demoted to user successfully' })
+  } catch (error) {
+    res.status(500).json({
+      message: 'Failed to demote member',
+      error: error.message,
+    })
+  }
+})
+
+// সুনির্দিষ্টভাবে আইডির জন্য
+router.get('/:id', async (req, res) => {
+  const id = req.params.id
+
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).json({ message: 'Invalid user ID format' })
+  }
+
+  try {
+    const db = getDB()
+    const user = await db.collection('users').findOne({ _id: new ObjectId(id) })
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' })
+    }
+
+    res.json(user)
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: 'Failed to fetch user', error: error.message })
   }
 })
 

@@ -136,60 +136,94 @@ router.delete('/reject/:id', authMiddleware, isAdmin, async (req, res) => {
 })
 
 // 🔹 GET /api/bookings/confirmed - Get confirmed bookings of logged-in user
-router.get('/confirmed', authMiddleware, async (req, res) => {
+// routes/bookings.js (Express Router)
+router.get('/admin/confirmed', async (req, res) => {
   try {
     const db = getDB()
     const confirmedBookings = await db
       .collection('bookings')
-      .find({ userId: req.user.uid, status: 'confirmed' })
-      .sort({ createdAt: -1 })
+      .find({ status: 'approved' }) // double check both
       .toArray()
 
-    res.json(confirmedBookings)
-  } catch (error) {
-    res.status(500).json({ message: 'Failed to get confirmed bookings', error })
+    res.send(confirmedBookings)
+  } catch (err) {
+    res.status(500).send({ error: 'Failed to fetch confirmed bookings' })
   }
 })
+// Approve and make user member
+router.patch(
+  '/admin/approve/:id',
+  authMiddleware,
+  isAdmin,
+  async (req, res) => {
+    const bookingId = req.params.id
+    const db = getDB()
+
+    try {
+      const booking = await db
+        .collection('bookings')
+        .findOne({ _id: new ObjectId(bookingId) })
+
+      if (!booking) {
+        return res.status(404).json({ message: 'Booking not found' })
+      }
+
+      await db
+        .collection('bookings')
+        .updateOne(
+          { _id: new ObjectId(bookingId) },
+          { $set: { status: 'approved' } }
+        )
+
+      await db
+        .collection('users')
+        .updateOne({ email: booking.userEmail }, { $set: { role: 'member' } })
+
+      res.json({ message: 'Booking approved and user promoted to member' })
+    } catch (error) {
+      res.status(500).json({ message: 'Approval failed', error: error.message })
+    }
+  }
+)
 
 // 🔹 DELETE /api/bookings/:id - Cancel booking by ID (delete from DB)
 router.delete('/:id', authMiddleware, async (req, res) => {
   const { id } = req.params
 
-  if (!ObjectId.isValid(id)) {
-    return res.status(400).json({ message: 'Invalid booking ID' })
-  }
-
   try {
-    const db = getDB()
-
-    // প্রথমে বুকিংটা খুঁজে বের করো, যেন কেউ অন্যের বুকিং ডিলিট করতে না পারে
-    const booking = await db
-      .collection('bookings')
-      .findOne({ _id: new ObjectId(id) })
-
-    if (!booking) {
-      return res.status(404).json({ message: 'Booking not found' })
-    }
-
-    // শুধু বুকিং মালিকই ডিলিট করতে পারবে
-    if (booking.userId !== req.user.uid) {
-      return res
-        .status(403)
-        .json({ message: 'Unauthorized to delete this booking' })
-    }
-
-    // ডিলিট করো
-    const result = await db
+    const result = await getDB()
       .collection('bookings')
       .deleteOne({ _id: new ObjectId(id) })
 
-    if (result.deletedCount === 1) {
-      res.json({ message: 'Booking cancelled', deletedCount: 1 })
+    if (result.deletedCount > 0) {
+      return res.send({ success: true })
     } else {
-      res.status(500).json({ message: 'Failed to cancel booking' })
+      return res.status(404).send({ error: 'Booking not found' })
     }
-  } catch (error) {
-    res.status(500).json({ message: 'Error cancelling booking', error })
+  } catch (err) {
+    console.error(err)
+    return res.status(500).send({ error: 'Internal Server Error' })
+  }
+})
+router.patch('/:id', authMiddleware, async (req, res) => {
+  const { id } = req.params
+  const { status } = req.body
+
+  try {
+    const result = await getDB()
+      .collection('bookings')
+      .updateOne({ _id: new ObjectId(id) }, { $set: { status } })
+
+    if (result.modifiedCount > 0) {
+      return res.send({ success: true })
+    } else {
+      return res
+        .status(404)
+        .send({ error: 'Booking not found or already updated' })
+    }
+  } catch (err) {
+    console.error(err)
+    return res.status(500).send({ error: 'Internal Server Error' })
   }
 })
 
