@@ -27,7 +27,7 @@ router.post('/', async (req, res) => {
     const existingUser = await db.collection('users').findOne({ email })
 
     if (existingUser) {
-      return res.status(409).json({ message: 'User already exists' })
+      return res.json({ message: 'User already exists' })
     }
 
     const result = await db.collection('users').insertOne(newUser)
@@ -198,6 +198,30 @@ router.get('/:id', async (req, res) => {
     res
       .status(500)
       .json({ message: 'Failed to fetch user', error: error.message })
+  }
+})
+// 🔹 GET /api/users/counts - Total users & members
+// ✅ TEMPORARY: Make this route public for testing
+// 🔹 GET /api/users/counts - Count total users and members
+// ✅ TEMPORARY: Make this route public for testing
+router.get('/counts', async (req, res) => {
+  try {
+    const db = getDB()
+
+    const totalUsers = await db.collection('users').countDocuments()
+    const totalMembers = await db
+      .collection('users')
+      .countDocuments({ role: 'member' })
+
+    res.json({
+      totalUsers,
+      totalMembers,
+    })
+  } catch (error) {
+    res.status(500).json({
+      message: 'Failed to fetch counts',
+      error: error.message,
+    })
   }
 })
 

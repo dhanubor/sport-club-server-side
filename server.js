@@ -19,6 +19,7 @@ const usersRoutes = require('./routes/users')
 const paymentRoutes = require('./routes/payment')
 const statsRoutes = require('./routes/stats')
 const announcementRoutes = require('./routes/announcementRoutes')
+const coupons = require('./routes/coupons')
 
 // Route registration
 app.use('/api/courts', courtsRoutes)
@@ -28,6 +29,7 @@ app.use('/api/payment', paymentRoutes)
 app.use('/api/admin', announcementRoutes)
 app.use('/api/stats', statsRoutes)
 app.use('/api/announcements', announcementRoutes)
+app.use('/api/coupons', coupons)
 
 app.get('/', (req, res) => {
   res.send('Sports Club Management API is running')
