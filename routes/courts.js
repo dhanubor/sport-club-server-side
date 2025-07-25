@@ -2,8 +2,8 @@ const express = require('express')
 const router = express.Router()
 const { getDB } = require('../db')
 const { ObjectId } = require('mongodb')
-// const authMiddleware = require('../middlewares/authMiddleware');
-// const adminMiddleware = require('../middlewares/adminMiddleware');
+const authMiddleware = require('../middlewares/authMiddleware');
+const adminMiddleware = require('../middlewares/adminMiddleware');
 
 // ✅ GET All Courts (with pagination)
 router.get('/', async (req, res) => {
@@ -51,7 +51,7 @@ router.get('/:id', async (req, res) => {
 })
 
 // ✅ Add New Court (Admin only)
-router.post('/', async (req, res) => {
+router.post('/',authMiddleware,adminMiddleware, async (req, res) => {
   const {
     name,
     type,
@@ -104,7 +104,7 @@ router.post('/', async (req, res) => {
 })
 
 // ✅ Update Court (Admin only)
-router.put('/:id', async (req, res) => {
+router.put('/:id',authMiddleware,adminMiddleware, async (req, res) => {
   const { id } = req.params
   const {
     name,
@@ -155,7 +155,7 @@ router.put('/:id', async (req, res) => {
 })
 
 // ✅ Delete Court (Admin only)
-router.delete('/:id', async (req, res) => {
+router.delete('/:id',authMiddleware,adminMiddleware, async (req, res) => {
   const { id } = req.params
 
   try {

@@ -74,11 +74,23 @@ router.post('/confirm', authMiddleware, async (req, res) => {
 router.get('/', async (req, res) => {
   try {
     const db = getDB()
+    const email = req.query.email?.trim()
+
+    const filter = {
+      status: 'confirmed',
+      transactionId: { $exists: true },
+    }
+
+    if (email) {
+      filter.userEmail = email // ✅ ঠিক এই লাইন
+    }
+
     const payments = await db
       .collection('bookings')
-      .find({ status: 'confirmed', transactionId: { $exists: true } })
+      .find(filter)
       .sort({ date: -1 })
       .toArray()
+
     res.json(payments)
   } catch (error) {
     res.status(500).json({ message: 'Failed to fetch payments', error })
