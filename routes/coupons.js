@@ -1,7 +1,8 @@
 const express = require('express')
 const { ObjectId } = require('mongodb')
 const { getDB } = require('../db') // তুমি যেটা ব্যবহার করছো
-
+const authMiddleware = require('../middlewares/authMiddleware')
+const isAdmin = require('../middlewares/isAdmin')
 const router = express.Router()
 
 // 🔹 Get all coupons
@@ -69,7 +70,7 @@ router.post('/apply', async (req, res) => {
 })
 
 // 🔹 Create a new coupon
-router.post('/', async (req, res) => {
+router.post('/',authMiddleware, isAdmin, async (req, res) => {
   const { code, discountPercentage, expiresAt } = req.body
 
   if (!code || !discountPercentage || !expiresAt) {
@@ -98,7 +99,7 @@ router.post('/', async (req, res) => {
 })
 
 // 🔹 Delete a coupon
-router.delete('/:id', async (req, res) => {
+router.delete('/:id',authMiddleware, isAdmin, async (req, res) => {
   const id = req.params.id
 
   if (!ObjectId.isValid(id)) {
@@ -124,7 +125,7 @@ router.delete('/:id', async (req, res) => {
 })
 
 // 🔹 Update a coupon
-router.patch('/:id', async (req, res) => {
+router.patch('/:id',authMiddleware, isAdmin, async (req, res) => {
   const id = req.params.id
   const { code, discountPercentage, expiresAt, isActive } = req.body
 

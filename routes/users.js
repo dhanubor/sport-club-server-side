@@ -5,6 +5,33 @@ const authMiddleware = require('../middlewares/authMiddleware')
 const isAdmin = require('../middlewares/isAdmin')
 const { ObjectId } = require('mongodb')
 
+router.get('/count-by-role',authMiddleware,isAdmin, async (req, res) => {
+  try {
+    const db = getDB()
+    
+    const userCount = await db
+      .collection('users')
+      .countDocuments({ role: 'user' })
+    const memberCount = await db
+      .collection('users')
+      .countDocuments({ role: 'member' })
+    const adminCount = await db
+      .collection('users')
+      .countDocuments({ role: 'admin' })
+
+    res.json({
+      user: userCount,
+      member: memberCount,
+      admin: adminCount,
+    })
+  } catch (error) {
+    res.status(500).json({
+      message: 'Failed to count users by role',
+      error: error.message,
+    })
+  }
+})
+
 // 🔹 POST /api/users - Create new user
 router.post('/', async (req, res) => {
   const { email, role, name, image, created_at, last_log_in } = req.body
@@ -63,11 +90,12 @@ router.get('/:email', async (req, res) => {
 
 // 🔹 GET /api/users - Only for Admins
 // ✅ GET /api/users or GET /api/users?role=member
-router.get('/', async (req, res) => {
+router.get('/',authMiddleware,isAdmin, async (req, res) => {
   const { role } = req.query
 
   try {
     const db = getDB()
+    console.log('✅ Connected to database user cff')
     const filter = role ? { role } : {} // যদি role থাকে, সেটাই ফিল্টার করো
 
     const users = await db.collection('users').find(filter).toArray()
@@ -79,9 +107,36 @@ router.get('/', async (req, res) => {
       .json({ message: 'Failed to fetch users', error: error.message })
   }
 })
+router.get('/count-by-role',authMiddleware, async (req, res) => {
+  const db = getDB()
+  console.log('✅ Connected to database user cff')
+  try {
+    res.send('This route is temporarily disabled for testing')
+    // const userCount = await db
+    //   .collection('users')
+    //   .countDocuments({ role: 'user' })
+    // const memberCount = await db
+    //   .collection('users')
+    //   .countDocuments({ role: 'member' })
+    // const adminCount = await db
+    //   .collection('users')
+    //   .countDocuments({ role: 'admin' })
+
+    // res.json({
+    //   user: userCount,
+    //   member: memberCount,
+    //   admin: adminCount,
+    // })
+  } catch (error) {
+    res.status(500).json({
+      message: 'Failed to count users by role',
+      error: error.message,
+    })
+  }
+})
 
 // 🔹 GET /api/users/role/:email - Get role for a specific user
-router.get('/role/:email', async (req, res) => {
+router.get('/role/:email',authMiddleware, async (req, res) => {
   const email = req.params.email
 
   try {
@@ -128,7 +183,7 @@ router.patch('/:email', authMiddleware, isAdmin, async (req, res) => {
 })
 
 // 🔹 DELETE /api/users/:email - Delete a user
-router.delete('/:email', async (req, res) => {
+router.delete('/:email',authMiddleware, isAdmin, async (req, res) => {
   const email = req.params.email
 
   try {
@@ -178,7 +233,7 @@ router.delete('/:id', async (req, res) => {
 })
 
 // সুনির্দিষ্টভাবে আইডির জন্য
-router.get('/:id', async (req, res) => {
+router.get('/:id', authMiddleware, async (req, res) => {
   const id = req.params.id
 
   if (!ObjectId.isValid(id)) {

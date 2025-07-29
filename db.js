@@ -1,25 +1,14 @@
-const { MongoClient } = require('mongodb');
-const dotenv = require('dotenv');
-dotenv.config();
+const { MongoClient } = require('mongodb')
+const dotenv = require('dotenv')
+dotenv.config()
 
-const uri = process.env.MONGO_URI;
-const client = new MongoClient(uri);
-
-let db;
-
-async function connectDB() {
-  try {
-    await client.connect();
-    db = client.db('sportsclub');
-    console.log('MongoDB connected');
-  } catch (error) {
-    console.error('MongoDB connection error:', error);
-  }
-}
+const uri = process.env.MONGO_URI
+const client = new MongoClient(uri)
 
 function getDB() {
-  if (!db) throw new Error('Database not connected');
-  return db;
+  const db = client.db('sportsclub')
+  if (!db) throw new Error('Database not connected')
+  return db
 }
 
-module.exports = { connectDB, getDB };
+module.exports = { getDB }

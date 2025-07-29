@@ -2,8 +2,8 @@ const express = require('express')
 const router = express.Router()
 const { getDB } = require('../db')
 const { ObjectId } = require('mongodb')
-const authMiddleware = require('../middlewares/authMiddleware');
-const adminMiddleware = require('../middlewares/adminMiddleware');
+const authMiddleware = require('../middlewares/authMiddleware')
+const isAdmin = require('../middlewares/isAdmin')
 
 // ✅ GET All Courts (with pagination)
 router.get('/', async (req, res) => {
@@ -28,6 +28,7 @@ router.get('/', async (req, res) => {
       totalItems: total,
     })
   } catch (error) {
+    console.log(error)
     res.status(500).json({ message: 'Failed to fetch courts', error })
   }
 })
@@ -51,7 +52,7 @@ router.get('/:id', async (req, res) => {
 })
 
 // ✅ Add New Court (Admin only)
-router.post('/',authMiddleware,adminMiddleware, async (req, res) => {
+router.post('/', authMiddleware, isAdmin, async (req, res) => {
   const {
     name,
     type,
@@ -104,7 +105,7 @@ router.post('/',authMiddleware,adminMiddleware, async (req, res) => {
 })
 
 // ✅ Update Court (Admin only)
-router.put('/:id',authMiddleware,adminMiddleware, async (req, res) => {
+router.put('/:id', authMiddleware, isAdmin, async (req, res) => {
   const { id } = req.params
   const {
     name,
@@ -155,7 +156,7 @@ router.put('/:id',authMiddleware,adminMiddleware, async (req, res) => {
 })
 
 // ✅ Delete Court (Admin only)
-router.delete('/:id',authMiddleware,adminMiddleware, async (req, res) => {
+router.delete('/:id', authMiddleware, isAdmin, async (req, res) => {
   const { id } = req.params
 
   try {

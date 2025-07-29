@@ -1,6 +1,8 @@
 const express = require('express')
 const { ObjectId } = require('mongodb')
 const { getDB } = require('../db')
+const isAdmin = require('../middlewares/isAdmin')
+const authMiddleware = require('../middlewares/authMiddleware')
 
 const router = express.Router()
 
@@ -23,7 +25,7 @@ router.get('/', async (req, res) => {
 })
 
 // ✅ Add New Announcement
-router.post('/', async (req, res) => {
+router.post('/', authMiddleware, isAdmin, async (req, res) => {
   const { title, message } = req.body
 
   if (!title || !message) {

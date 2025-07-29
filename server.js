@@ -1,8 +1,7 @@
 const express = require('express')
 const cors = require('cors')
 const dotenv = require('dotenv')
-const { connectDB } = require('./db')
-
+const { MongoClient } = require('mongodb')
 dotenv.config()
 
 const app = express()
@@ -10,7 +9,8 @@ app.use(cors())
 app.use(express.json())
 
 // Connect to MongoDB
-connectDB()
+const uri = process.env.MONGO_URI
+const client = new MongoClient(uri)
 
 // Import routes
 const courtsRoutes = require('./routes/courts')

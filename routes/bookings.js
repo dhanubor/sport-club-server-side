@@ -182,7 +182,7 @@ router.get('/pending', authMiddleware, async (req, res) => {
   }
 })
 // Admin route to get all pending bookings
-router.get('/pending-bookings', async (req, res) => {
+router.get('/pending-bookings',authMiddleware, isAdmin, async (req, res) => {
   try {
     const db = getDB()
     const pendingBookings = await db
