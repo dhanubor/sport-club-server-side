@@ -4,11 +4,10 @@ const { getDB } = require('../db')
 const authMiddleware = require('../middlewares/authMiddleware')
 const isAdmin = require('../middlewares/isAdmin')
 const { ObjectId } = require('mongodb')
-
-router.get('/count-by-role',authMiddleware,isAdmin, async (req, res) => {
+router.get('/count-by-role', authMiddleware, isAdmin, async (req, res) => {
   try {
     const db = getDB()
-    
+
     const userCount = await db
       .collection('users')
       .countDocuments({ role: 'user' })
@@ -90,7 +89,7 @@ router.get('/:email', async (req, res) => {
 
 // 🔹 GET /api/users - Only for Admins
 // ✅ GET /api/users or GET /api/users?role=member
-router.get('/',authMiddleware,isAdmin, async (req, res) => {
+router.get('/', authMiddleware, isAdmin, async (req, res) => {
   const { role } = req.query
 
   try {
@@ -107,7 +106,7 @@ router.get('/',authMiddleware,isAdmin, async (req, res) => {
       .json({ message: 'Failed to fetch users', error: error.message })
   }
 })
-router.get('/count-by-role',authMiddleware, async (req, res) => {
+router.get('/count-by-role', authMiddleware, async (req, res) => {
   const db = getDB()
   console.log('✅ Connected to database user cff')
   try {
@@ -136,7 +135,7 @@ router.get('/count-by-role',authMiddleware, async (req, res) => {
 })
 
 // 🔹 GET /api/users/role/:email - Get role for a specific user
-router.get('/role/:email',authMiddleware, async (req, res) => {
+router.get('/role/:email', authMiddleware, async (req, res) => {
   const email = req.params.email
 
   try {
@@ -166,9 +165,15 @@ router.patch('/:email', authMiddleware, isAdmin, async (req, res) => {
 
   try {
     const db = getDB()
+
+    const updateData = { role }
+    if (role === 'member') {
+      updateData.joinedDate = new Date() // মেম্বার হলে তারিখ সেট করে দাও
+    }
+
     const result = await db
       .collection('users')
-      .updateOne({ email }, { $set: { role } })
+      .updateOne({ email }, { $set: updateData })
 
     if (result.matchedCount === 0) {
       return res.status(404).json({ message: 'User not found' })
@@ -183,7 +188,7 @@ router.patch('/:email', authMiddleware, isAdmin, async (req, res) => {
 })
 
 // 🔹 DELETE /api/users/:email - Delete a user
-router.delete('/:email',authMiddleware, isAdmin, async (req, res) => {
+router.delete('/:email', authMiddleware, isAdmin, async (req, res) => {
   const email = req.params.email
 
   try {
